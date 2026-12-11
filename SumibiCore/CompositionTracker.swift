@@ -1,5 +1,22 @@
 import Foundation
 
+public enum ConversionKeyLabel: String, Sendable {
+    case normal = "変換"
+    case convertSelection = "範囲を変換"
+    case correctSelection = "範囲を直す"
+
+    public init(selection: String) {
+        guard !selection.isEmpty else {
+            self = .normal
+            return
+        }
+        let japanese = selection.range(
+            of: #"[\p{Hiragana}\p{Katakana}\p{Han}ーｰ]"#, options: .regularExpression
+        )
+        self = japanese == nil ? .convertSelection : .correctSelection
+    }
+}
+
 public struct ConversionSnapshot: Equatable, Sendable {
     public let source: String
     public let textToReplace: String

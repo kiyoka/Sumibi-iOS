@@ -248,7 +248,7 @@ final class KeyboardViewController: UIInputViewController {
     private var selectedSpaceWidthConstraint: NSLayoutConstraint?
     private var normalConvertWidthConstraint: NSLayoutConstraint?
     private var selectedConvertWidthConstraint: NSLayoutConstraint?
-    private var isShowingSelectedTextControls = false
+    private var conversionKeyLabel = ConversionKeyLabel.normal
     private var convertButtonEmberLevel = -1
     private var keyRowsStack: UIStackView?
     private var candidateBarHeightConstraint: NSLayoutConstraint?
@@ -1663,7 +1663,7 @@ final class KeyboardViewController: UIInputViewController {
         let snapshot = compositionTracker.snapshot()
         let selectionIsValid = hasSelectedText && selectedText.count <= 512
         let isEnabled = (selectionIsValid || snapshot != nil) && activeRequestID == nil
-        updateSelectedTextControls(isSelected: hasSelectedText)
+        updateSelectedTextControls(label: ConversionKeyLabel(selection: selectedText))
         convertButton?.isEnabled = isEnabled
         convertButton?.alpha = isEnabled ? 1 : 0.45
         updateConvertButtonAppearance(
@@ -1672,7 +1672,7 @@ final class KeyboardViewController: UIInputViewController {
         )
         if hasSelectedText {
             convertButton?.accessibilityValue = selectionIsValid
-                ? "選択中の\(selectedText.count)文字を変換"
+                ? "選択中の\(selectedText.count)文字"
                 : "選択範囲は512文字以内にしてください"
         } else {
             convertButton?.accessibilityValue = isEnabled
@@ -1681,17 +1681,19 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    private func updateSelectedTextControls(isSelected: Bool) {
-        guard isShowingSelectedTextControls != isSelected else {
-            return
-        }
-        isShowingSelectedTextControls = isSelected
+    private func updateSelectedTextControls(label: ConversionKeyLabel) {
+        guard conversionKeyLabel != label else { return }
+        let wasSelected = conversionKeyLabel != .normal
+        conversionKeyLabel = label
+        convertButton?.configuration?.title = label.rawValue
+        convertButton?.accessibilityLabel = label.rawValue
+
+        let isSelected = label != .normal
+        guard wasSelected != isSelected else { return }
         normalSpaceWidthConstraint?.isActive = !isSelected
         normalConvertWidthConstraint?.isActive = !isSelected
         selectedSpaceWidthConstraint?.isActive = isSelected
         selectedConvertWidthConstraint?.isActive = isSelected
-        convertButton?.configuration?.title = isSelected ? "範囲を変換" : "変換"
-        convertButton?.accessibilityLabel = isSelected ? "範囲を変換" : "変換"
     }
 
     private func updateConvertButtonAppearance(
